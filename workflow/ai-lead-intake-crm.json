@@ -1,0 +1,1257 @@
+{
+  "name": "AI Lead Intake & CRM (v1)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Tell us about your project",
+        "formDescription": "Takes one minute. A confirmation lands in your inbox right away.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "fieldName": "name",
+              "fieldType": "text",
+              "placeholder": "Jane Doe",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work email",
+              "fieldName": "email",
+              "fieldType": "email",
+              "placeholder": "jane@company.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "fieldName": "company",
+              "fieldType": "text",
+              "placeholder": "Acme Ltd"
+            },
+            {
+              "fieldLabel": "What do you need?",
+              "fieldName": "message",
+              "fieldType": "textarea",
+              "placeholder": "A few lines about your project",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "contact",
+          "appendAttribution": false,
+          "buttonLabel": "Send",
+          "ignoreBots": true,
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Thanks! Check your inbox: a confirmation is on its way."
+            }
+          }
+        }
+      },
+      "id": "23a44873-2782-41d4-9b6f-49736e84bf4f",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b845a1ab-f9bf-42de-9644-6bd80b733dd8",
+      "name": "Lead webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d46d482-7080-4b11-a4b2-92e91fab54ed",
+              "name": "businessName",
+              "value": "Next Step Studio",
+              "type": "string"
+            },
+            {
+              "id": "b745072b-3b7d-472a-a2f0-e1b5cac8c918",
+              "name": "ownerName",
+              "value": "Victor",
+              "type": "string"
+            },
+            {
+              "id": "d6ee7e91-e7f7-427d-8107-a7f71b9ffac4",
+              "name": "ownerEmail",
+              "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "1e2b38c6-94ee-405c-9eeb-7dbb96355887",
+              "name": "senderName",
+              "value": "Next Step Studio",
+              "type": "string"
+            },
+            {
+              "id": "ca784fdb-777b-477b-a994-45ed770eac56",
+              "name": "senderEmail",
+              "value": "you@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "2f59399a-37d8-45c8-8e7e-e7c1e233a136",
+              "name": "bookingLink",
+              "value": "https://cal.com/your-name/15min",
+              "type": "string"
+            },
+            {
+              "id": "9c473ac0-439c-4b08-be1e-c396a3bba323",
+              "name": "slackChannelId",
+              "value": "C0123456789",
+              "type": "string"
+            },
+            {
+              "id": "4bd67778-c6ad-46f0-a179-9c92fb0993fa",
+              "name": "sheetId",
+              "value": "YOUR_SPREADSHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "bcd07393-c130-4aca-931b-ea4a03cf2ec0",
+              "name": "followUpMinutes",
+              "value": 2880,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f3e2b99d-1759-42ea-9ba4-ff8783b086c7",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22a2b8a8-3383-4e00-b97a-d0eae84bde88",
+              "name": "name",
+              "value": "={{ ($json.body?.name ?? $json.name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "ff2e580b-3ca7-439b-9d64-757c6c165599",
+              "name": "firstName",
+              "value": "={{ ($json.body?.name ?? $json.name ?? '').trim().split(/\\s+/)[0] || 'there' }}",
+              "type": "string"
+            },
+            {
+              "id": "359349d9-1281-447f-9e15-42b8591e51f4",
+              "name": "lastName",
+              "value": "={{ ($json.body?.name ?? $json.name ?? '').trim().split(/\\s+/).slice(1).join(' ') }}",
+              "type": "string"
+            },
+            {
+              "id": "ee22feb0-8356-4ca6-98dd-c30715cd556b",
+              "name": "email",
+              "value": "={{ ($json.body?.email ?? $json.email ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "7ab7d7a9-006f-44c6-b932-0a9f7e3bbc4c",
+              "name": "company",
+              "value": "={{ ($json.body?.company ?? $json.company ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "7237ea79-a45a-419e-8121-b491273a3e34",
+              "name": "message",
+              "value": "={{ ($json.body?.message ?? $json.message ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "3b1d353b-f6a8-47ac-8ff1-ad256192993b",
+              "name": "receivedAt",
+              "value": "={{ $json.submittedAt ?? $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "542bfc2c-6f57-4633-bd4a-c343fb3aff19",
+              "name": "source",
+              "value": "={{ $json.formMode ? 'form' : 'webhook' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a219d202-0c1d-4349-b0c8-0c382c2b71b8",
+      "name": "Normalize lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c95324af-8b8a-4eba-b52f-e75929385067",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "3e1818c9-5ef7-45ff-9757-b433755c0544",
+              "leftValue": "={{ $json.message.length }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "68f13095-83d3-4605-9adb-167873a061a1",
+              "leftValue": "={{ ($json.message.match(/https?:\\/\\//g) || []).length }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "60ac3b19-067f-4178-82a4-a8a92c879980",
+      "name": "Spam filter",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=Business: {{ $('Settings').first().json.businessName }}\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nMessage: {{ $json.message }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"sales_lead\",\n        \"partnership\",\n        \"support\",\n        \"job_application\",\n        \"spam\",\n        \"other\"\n      ]\n    },\n    \"score\": {\n      \"type\": \"number\",\n      \"description\": \"0-100: how likely this lead becomes a paying client\"\n    },\n    \"urgency\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"low\",\n        \"medium\",\n        \"high\"\n      ]\n    },\n    \"language\": {\n      \"type\": \"string\",\n      \"description\": \"ISO 639-1 code of the message language, e.g. en or fr\"\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence in English for the business owner\"\n    },\n    \"replyDraft\": {\n      \"type\": \"string\",\n      \"description\": \"Reply to the lead in the lead's language, max 120 words, friendly and specific to their message. No links, no prices, no signature.\"\n    }\n  },\n  \"required\": [\n    \"intent\",\n    \"score\",\n    \"urgency\",\n    \"language\",\n    \"summary\",\n    \"replyDraft\"\n  ]\n}",
+        "options": {
+          "systemPromptTemplate": "You qualify inbound leads for a small service business. Use only what the message says. Mark advertising, SEO offers, link farms and nonsense as spam. When unsure, give the more conservative score."
+        }
+      },
+      "id": "a91c5e15-2dbf-4966-9a3b-573a8da940e6",
+      "name": "AI qualifies lead",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 1024,
+          "thinkingMode": "disabled"
+        }
+      },
+      "id": "d2396cac-2abc-45e4-bdb8-7791c3d12298",
+      "name": "Claude Haiku 5.5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        960,
+        320
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "49c50822-b7ed-44bf-ba84-3c2fe31e350e",
+              "leftValue": "={{ $json.output.intent }}",
+              "rightValue": "spam",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "788c148b-f68e-478f-afda-625472895dbd",
+      "name": "Not spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cca954ec-82d6-4326-b1ad-9278f05b7091",
+              "name": "name",
+              "value": "={{ $('Normalize lead').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "4d14d6c6-357b-4781-9f65-e053e93f5999",
+              "name": "firstName",
+              "value": "={{ $('Normalize lead').item.json.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "c05cc361-3edc-48d2-9ab3-df2453979fa1",
+              "name": "lastName",
+              "value": "={{ $('Normalize lead').item.json.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "569168c4-dd38-426b-89fe-3621d077f889",
+              "name": "email",
+              "value": "={{ $('Normalize lead').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "61169e21-7f41-4678-94a0-e5e32647323c",
+              "name": "company",
+              "value": "={{ $('Normalize lead').item.json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "39bec3e0-05c6-4adf-984e-81a71c638168",
+              "name": "message",
+              "value": "={{ $('Normalize lead').item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "dcbd04ab-a044-40ee-b76e-0f289b7022a3",
+              "name": "receivedAt",
+              "value": "={{ $('Normalize lead').item.json.receivedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "d3972f69-b263-4bef-9599-ea5387816edf",
+              "name": "source",
+              "value": "={{ $('Normalize lead').item.json.source }}",
+              "type": "string"
+            },
+            {
+              "id": "f132a661-ad58-42a3-8245-ff623e77c7b9",
+              "name": "intent",
+              "value": "={{ $json.output.intent }}",
+              "type": "string"
+            },
+            {
+              "id": "b45076ae-bb15-4f29-82a1-f1e25ef70cb9",
+              "name": "score",
+              "value": "={{ $json.output.score }}",
+              "type": "number"
+            },
+            {
+              "id": "dc05cd0d-af99-4b01-a647-2fa622b9d264",
+              "name": "urgency",
+              "value": "={{ $json.output.urgency }}",
+              "type": "string"
+            },
+            {
+              "id": "28545f4c-8a66-400f-a397-6cdd48fc7359",
+              "name": "language",
+              "value": "={{ ($json.output.language || 'en').toLowerCase().slice(0, 2) }}",
+              "type": "string"
+            },
+            {
+              "id": "03a27824-0b2b-41cd-b082-86a2078afef2",
+              "name": "summary",
+              "value": "={{ $json.output.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "4eb1fe35-b246-4c81-b53e-9063ebbbfdb2",
+              "name": "replyDraft",
+              "value": "={{ $json.output.replyDraft }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6251143d-2404-45e3-a0a8-63a1e72e7a01",
+      "name": "Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.senderName }} <{{ $('Settings').first().json.senderEmail }}>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.language === 'fr' ? 'Bien reçu, ' + $json.firstName + ' !' : 'Got it, ' + $json.firstName + '!' }}",
+        "emailFormat": "text",
+        "text": "={{ $json.language === 'fr' ? 'Bonjour ' + $json.firstName + ',\\n\\nMerci pour votre message à ' + $('Settings').first().json.businessName + '. Il est bien arrivé : vous recevrez une réponse personnelle sous un jour ouvré.\\n\\nPour en parler plus tôt, choisissez un créneau de 15 minutes ici : ' + $('Settings').first().json.bookingLink + '\\n\\n' + $('Settings').first().json.ownerName + '\\n' + $('Settings').first().json.businessName : 'Hi ' + $json.firstName + ',\\n\\nThanks for reaching out to ' + $('Settings').first().json.businessName + '. Your message is in, and you will get a personal answer within one business day.\\n\\nWant to talk sooner? Pick a 15-minute slot here: ' + $('Settings').first().json.bookingLink + '\\n\\n' + $('Settings').first().json.ownerName + '\\n' + $('Settings').first().json.businessName }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "96785eae-3b7c-4f7c-95d9-a9df715aabb4",
+      "name": "Instant reply to lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1740,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": null,
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Lead').item.json.email }}",
+            "name": "={{ $('Lead').item.json.name }}",
+            "company": "={{ $('Lead').item.json.company }}",
+            "intent": "={{ $('Lead').item.json.intent }}",
+            "score": "={{ $('Lead').item.json.score }}",
+            "urgency": "={{ $('Lead').item.json.urgency }}",
+            "summary": "={{ $('Lead').item.json.summary }}",
+            "receivedAt": "={{ $('Lead').item.json.receivedAt }}",
+            "replySentAt": "={{ $now.toISO() }}",
+            "responseSeconds": "={{ Math.round(($now.toMillis() - DateTime.fromISO($('Lead').item.json.receivedAt).toMillis()) / 1000) }}",
+            "status": "new"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "receivedAt",
+              "displayName": "receivedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replySentAt",
+              "displayName": "replySentAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "responseSeconds",
+              "displayName": "responseSeconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6db21efd-f59b-4313-85ca-cf78a0a19e49",
+      "name": "Log to registry",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1980,
+        0
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": null,
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Lead').item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Lead').item.json.firstName }}",
+          "lastName": "={{ $('Lead').item.json.lastName }}",
+          "companyName": "={{ $('Lead').item.json.company }}",
+          "message": "={{ $('Lead').item.json.message }}",
+          "leadStatus": "NEW",
+          "lifeCycleStage": "lead"
+        },
+        "options": {}
+      },
+      "id": "2599844c-a324-4d11-a0e5-6291c0b19d4b",
+      "name": "Create or update HubSpot contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2220,
+        0
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": null,
+          "name": "HubSpot Service Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.senderName }} <{{ $('Settings').first().json.senderEmail }}>",
+        "toEmail": "={{ $('Settings').first().json.ownerEmail }}",
+        "subject": "=New lead: {{ $('Lead').item.json.name }} ({{ $('Lead').item.json.score }}/100)",
+        "emailFormat": "text",
+        "text": "=New lead from {{ $('Lead').item.json.source }}\n\nName: {{ $('Lead').item.json.name }}\nEmail: {{ $('Lead').item.json.email }}\nCompany: {{ $('Lead').item.json.company }}\nScore: {{ $('Lead').item.json.score }}/100 | Urgency: {{ $('Lead').item.json.urgency }} | Intent: {{ $('Lead').item.json.intent }}\n\nSummary: {{ $('Lead').item.json.summary }}\n\nMessage:\n{{ $('Lead').item.json.message }}\n\nThe AI reply draft is waiting for your approval in Slack.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3c50b75e-cfc3-4fa5-8fae-9ed986b8299e",
+      "name": "Email owner",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2460,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": null,
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.slackChannelId }}"
+        },
+        "message": "=*New lead: {{ $('Lead').item.json.name }}* ({{ $('Lead').item.json.company || 'no company' }})\nScore {{ $('Lead').item.json.score }}/100 | Urgency {{ $('Lead').item.json.urgency }} | Intent {{ $('Lead').item.json.intent }}\n{{ $('Lead').item.json.summary }}\n\n*Draft reply to {{ $('Lead').item.json.email }}:*\n{{ $('Lead').item.json.replyDraft }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Send reply",
+            "disapproveLabel": "Don't send"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 24,
+              "resumeUnit": "hours"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "7bc8a980-c0ae-4dbd-a3a3-783f8de9a76a",
+      "name": "Approve reply in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2700,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": null,
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b72d7069-6a27-4bc3-9c0b-90724f18b722",
+              "leftValue": "={{ $json.data?.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "06790c7b-bca1-4202-9707-71c638c99ee6",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2940,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.senderName }} <{{ $('Settings').first().json.senderEmail }}>",
+        "toEmail": "={{ $('Lead').item.json.email }}",
+        "subject": "={{ $('Lead').item.json.language === 'fr' ? 'Re : votre message' : 'Re: your message' }}",
+        "emailFormat": "text",
+        "text": "={{ $('Lead').item.json.replyDraft + '\\n\\n' + ($('Lead').item.json.language === 'fr' ? 'Pour en parler de vive voix : ' : 'If a quick call helps: ') + $('Settings').first().json.bookingLink + '\\n\\n' + $('Settings').first().json.ownerName + '\\n' + $('Settings').first().json.businessName }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4419febd-da26-466b-bd16-5d0812d3caba",
+      "name": "Send approved reply",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3180,
+        -100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": null,
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Settings').first().json.followUpMinutes }}",
+        "unit": "minutes"
+      },
+      "id": "eb29e6cc-14b9-45e6-99f2-4402fea129db",
+      "name": "Wait 2 days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3420,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "get",
+        "contactId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create or update HubSpot contact').item.json.vid }}"
+        },
+        "additionalFields": {
+          "formSubmissionMode": "none",
+          "listMemberships": false,
+          "propertiesCollection": {
+            "propertiesValues": {
+              "properties": [
+                "hs_lead_status"
+              ],
+              "propertyMode": "valueOnly"
+            }
+          }
+        }
+      },
+      "id": "ea671b2e-3ac1-444e-9892-48cbad501967",
+      "name": "Get HubSpot contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        3660,
+        -100
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": null,
+          "name": "HubSpot Service Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9d8fa6cd-1bc6-4472-91bf-3cb93ee147a0",
+              "leftValue": "={{ $json.properties?.hs_lead_status?.value ?? '' }}",
+              "rightValue": "NEW",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "fd8ffba3-396a-4c9b-9842-95466d613000",
+      "name": "Still no answer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.senderName }} <{{ $('Settings').first().json.senderEmail }}>",
+        "toEmail": "={{ $('Lead').item.json.email }}",
+        "subject": "={{ $('Lead').item.json.language === 'fr' ? 'Petite relance' : 'Quick follow-up' }}",
+        "emailFormat": "text",
+        "text": "={{ $('Lead').item.json.language === 'fr' ? 'Bonjour ' + $('Lead').item.json.firstName + ',\\n\\nJe voulais m\\'assurer que mon message vous est bien parvenu. Si cela vous aide, vous pouvez réserver un appel de 15 minutes ici : ' + $('Settings').first().json.bookingLink + '\\n\\nAucune urgence, et inutile de répondre si le moment ne s\\'y prête pas.\\n\\n' + $('Settings').first().json.ownerName : 'Hi ' + $('Lead').item.json.firstName + ',\\n\\nJust making sure my last message reached you. If it helps, you can book a 15-minute call here: ' + $('Settings').first().json.bookingLink + '\\n\\nNo rush, and no need to reply if the timing is wrong.\\n\\n' + $('Settings').first().json.ownerName }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "99612f48-cf24-49a7-8065-6c068d270655",
+      "name": "Send follow-up",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4140,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": null,
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Lead').item.json.email }}",
+        "additionalFields": {
+          "leadStatus": "ATTEMPTED_TO_CONTACT"
+        },
+        "options": {}
+      },
+      "id": "e4818611-519a-44ea-84fd-ef4102d9bf88",
+      "name": "Mark as contacted in HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        4380,
+        -200
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": null,
+          "name": "HubSpot Service Key"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "2cb3a606-35fb-4b05-823c-e3c46acbe4f3",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "C0123456789"
+        },
+        "messageType": "text",
+        "text": "=:rotating_light: *Lead intake failed* at node `{{ $json.execution?.lastNodeExecuted ?? 'unknown' }}`\n{{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'No error message' }}\n{{ $json.execution?.url ?? '' }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "84e25788-d033-4472-8d53-3d29a937c6cc",
+      "name": "Alert on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        620
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": null,
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Setup in 5 steps\n1. **Settings**: fill your name, emails, booking link, Slack channel ID and Google Sheet ID.\n2. **Credentials**: Anthropic, SMTP, Google Service Account, HubSpot Service Key, Slack.\n3. **Google Sheet**: tab `Leads` with the header row `email, name, company, intent, score, urgency, summary, receivedAt, replySentAt, responseSeconds, status`, shared with the service account.\n4. **Alert on Slack**: set the same channel ID as in Settings.\n5. **Publish**, then send a test lead from the form URL.",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "2fd7d8e9-aed6-4f31-86cd-05b52a33287d",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI Lead Intake & CRM\nForm or webhook → spam filter → AI scores the lead and drafts a reply → instant confirmation to the lead (< 60 s) → registry (Sheets) → HubSpot contact → owner alert → 1-click approval in Slack → approved reply → follow-up at D+2 if the lead status is still NEW.",
+        "height": 220,
+        "width": 640,
+        "color": 6
+      },
+      "id": "d24fad59-1505-47b9-b64f-a51210ef23bf",
+      "name": "Flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Failure alarm\nRuns on any production error of this workflow and posts it to Slack.",
+        "height": 260,
+        "width": 520,
+        "color": 3
+      },
+      "id": "8f2399fa-66d6-480e-9fe3-57486b60d596",
+      "name": "Error alarm",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead webhook": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Normalize lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize lead": {
+      "main": [
+        [
+          {
+            "node": "Spam filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spam filter": {
+      "main": [
+        [
+          {
+            "node": "AI qualifies lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku 5.5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI qualifies lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI qualifies lead": {
+      "main": [
+        [
+          {
+            "node": "Not spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not spam?": {
+      "main": [
+        [
+          {
+            "node": "Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead": {
+      "main": [
+        [
+          {
+            "node": "Instant reply to lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant reply to lead": {
+      "main": [
+        [
+          {
+            "node": "Log to registry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to registry": {
+      "main": [
+        [
+          {
+            "node": "Create or update HubSpot contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or update HubSpot contact": {
+      "main": [
+        [
+          {
+            "node": "Email owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email owner": {
+      "main": [
+        [
+          {
+            "node": "Approve reply in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve reply in Slack": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Send approved reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send approved reply": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 days": {
+      "main": [
+        [
+          {
+            "node": "Get HubSpot contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get HubSpot contact": {
+      "main": [
+        [
+          {
+            "node": "Still no answer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still no answer?": {
+      "main": [
+        [
+          {
+            "node": "Send follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send follow-up": {
+      "main": [
+        [
+          {
+            "node": "Mark as contacted in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
