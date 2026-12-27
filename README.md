@@ -42,7 +42,7 @@ flowchart LR
 
 | Layer | Tool |
 |---|---|
-| Orchestration | n8n 2.48.6, self-hosted with Docker Compose |
+| Orchestration | n8n 3.7.5, self-hosted with Docker Compose |
 | Qualification | Claude Haiku 5.5 (Information Extractor node, strict JSON schema) |
 | CRM | HubSpot (free CRM, service key) |
 | Registry | Google Sheets (service account) |
@@ -90,14 +90,28 @@ Each decision is recorded as an ADR (architecture decision record) in [docs/adr]
 4. Create the credentials and fill the `Settings` node: see [docs/setup.md](docs/setup.md).
 5. Publish the workflow and send a test lead through the form URL.
 
+## Screenshots
+
+Intake: form, spam rules, Claude Haiku qualification, instant reply, registry, HubSpot and owner email.
+
+![Intake part of the workflow](docs/screenshots/02-workflow-intake.png)
+
+Approval and follow-up: the reply only goes out after a click in Slack, then a follow-up after 2 days without an answer.
+
+![Approval and follow-up part of the workflow](docs/screenshots/03-workflow-approval-follow-up.png)
+
+What the owner sees in Slack: score, urgency, intent, summary and the drafted reply (fictitious lead).
+
+![Slack approval message](docs/screenshots/04-slack-approval.png)
+
 ## Tested
 
-- End-to-end run on n8n 2.48.6 (self-hosted, Docker) on 21 Nov 2026: form, instant reply, Google Sheets, HubSpot, owner email, Slack approval and approved reply, all with fictitious data.
+- End-to-end run on n8n 3.7.5 (self-hosted, Docker) on 27 Dec 2026, after the move from 2.48.6: form, instant reply, Google Sheets, HubSpot, owner email, Slack approval and approved reply, with fictitious data. The owner summary (score 82/100) arrived 9 seconds after the form was submitted.
+- First end-to-end run on n8n 2.48.6 (self-hosted, Docker) on 21 Nov 2026: form, instant reply, Google Sheets, HubSpot, owner email, Slack approval and approved reply, all with fictitious data.
 - The instant reply reached the test inbox 6 seconds after the form was submitted; the follow-up was tested with a 2-minute delay, then set back to 2 days.
 
 ## Roadmap
 
 - Header authentication on the webhook.
 - Production test of the error alarm.
-- Migration to n8n 3.
 - Published metrics: time to first reply, approval rate, cost per 100 leads.
