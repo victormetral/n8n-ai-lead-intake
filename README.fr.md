@@ -42,7 +42,7 @@ flowchart LR
 
 | Rôle | Outil |
 |---|---|
-| Orchestration | n8n 2.48.6, auto-hébergé avec Docker Compose |
+| Orchestration | n8n 3.7.5, auto-hébergé avec Docker Compose |
 | Qualification | Claude Haiku 5.5 (nœud Information Extractor, schéma JSON strict) |
 | CRM | HubSpot (CRM gratuit, clé de service) |
 | Registre | Google Sheets (compte de service) |
@@ -90,14 +90,28 @@ Chaque décision est consignée dans un ADR (enregistrement de décision d'archi
 4. Créer les identifiants et remplir le nœud `Settings` : voir [docs/setup.fr.md](docs/setup.fr.md).
 5. Publier le workflow et envoyer une demande de test par l'adresse du formulaire.
 
+## Captures d'écran
+
+Réception : formulaire, règles anti-spam, qualification par Claude Haiku, réponse immédiate, registre, HubSpot et e-mail au responsable.
+
+![Partie réception du workflow](docs/screenshots/02-workflow-intake.png)
+
+Validation et relance : la réponse ne part qu'après un clic dans Slack, puis une relance après 2 jours sans réponse.
+
+![Partie validation et relance du workflow](docs/screenshots/03-workflow-approval-follow-up.png)
+
+Ce que le responsable voit dans Slack : score, urgence, intention, résumé et brouillon de réponse (prospect fictif).
+
+![Message de validation dans Slack](docs/screenshots/04-slack-approval.png)
+
 ## Testé
 
-- Test de bout en bout sur n8n 2.48.6 (auto-hébergé, Docker) le 21/11/2026 : formulaire, réponse immédiate, Google Sheets, HubSpot, e-mail au responsable, validation Slack et réponse validée, avec des données fictives.
+- Test de bout en bout sur n8n 3.7.5 (auto-hébergé, Docker) le 27/12/2026, après le passage depuis la 2.48.6 : formulaire, réponse immédiate, Google Sheets, HubSpot, e-mail au responsable, validation Slack et réponse validée, avec des données fictives. Le résumé au responsable (score 82/100) est arrivé 9 secondes après l'envoi du formulaire.
+- Premier test de bout en bout sur n8n 2.48.6 (auto-hébergé, Docker) le 21/11/2026 : formulaire, réponse immédiate, Google Sheets, HubSpot, e-mail au responsable, validation Slack et réponse validée, avec des données fictives.
 - La réponse immédiate est arrivée 6 secondes après l'envoi du formulaire ; la relance a été testée avec un délai de 2 minutes, puis remise à 2 jours.
 
 ## Feuille de route
 
 - Authentification du webhook.
 - Test de l'alarme de panne en production.
-- Migration vers n8n 3.
 - Indicateurs publiés : délai de première réponse, taux de validation, coût pour 100 prospects.
